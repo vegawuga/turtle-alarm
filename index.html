@@ -188,6 +188,21 @@ function outputs() {
   const r = +$('rest').value; $('rest_o').textContent = r >= 60 ? (r / 60).toFixed(r % 60 ? 1 : 0) + ' 小时' : r + ' 分';
 }
 
+/* the phone's time zone as a POSIX rule, so the toy changes to summer time by itself ('' = just send the offset) */
+function posixTZ() {
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || '', y = new Date().getFullYear();
+    const jan = -new Date(y, 0, 1).getTimezoneOffset(), jul = -new Date(y, 6, 1).getTimezoneOffset();
+    const std = Math.min(jan, jul), dst = Math.max(jan, jul);
+    const f = m => { const v = -m, a = Math.abs(v); return (v < 0 ? '-' : '') + Math.floor(a / 60) + (a % 60 ? ':' + pad(a % 60) : ''); };
+    if (jan === jul) return 'STD' + f(std);
+    if (dst - std !== 60 || std % 60) return '';
+    if (zone.startsWith('Europe/') && jul > jan) return `STD${f(std)}DST,M3.5.0/${1 + std / 60},M10.5.0/${1 + dst / 60}`;  /* EU: 01:00 UTC */
+    if (zone.startsWith('America/') && jul > jan) return `STD${f(std)}DST,M3.2.0,M11.1.0`;                               /* US, Canada */
+  } catch (e) {}
+  return '';
+}
+
 /* ---- Bluetooth ---- */
 const queue = f => (busy = busy.then(f, f));   /* one GATT operation at a time */
 async function readText(c) { return dec.decode(await chars[c].readValue()); }
@@ -214,8 +229,8 @@ async function connect() {
     dev.addEventListener('gattserverdisconnected', () => { dev = null; chars = {}; status(); msg('龟龟断开了。它睡着了的话，拿起来叫醒它再连接。'); render(); });
     const srv = await (await dev.gatt.connect()).getPrimaryService(SVC);
     for (const [k, u] of Object.entries(CH)) chars[k] = await srv.getCharacteristic(u);
-    const tz = -new Date().getTimezoneOffset();
-    await withPairing(() => writeText('time', `${Math.floor(Date.now() / 1000)},${tz}`));
+    const tz = -new Date().getTimezoneOffset(), rule = posixTZ();
+    await withPairing(() => writeText('time', `${Math.floor(Date.now() / 1000)},${tz}${rule ? ',' + rule : ''}`));
     await load();
     msg('');
     status();
