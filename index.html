@@ -139,7 +139,7 @@ details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;c
  <h2>怎么用</h2>
  <ol class="help">
   <li>用安卓手机的 Chrome 打开本页，打开手机蓝牙。</li>
-  <li>点“连接龟龟”，在列表里选 <b>TurtleToy</b>。龟龟睡着时，先点连接，再拿起龟龟把它叫醒；或按一下龟龟的 BOOT 键。</li>
+  <li>点“连接龟龟”，在列表里选 <b>TurtleToy</b>。龟龟睡着时，先按一下它侧面的按键叫醒它。晃动和摸屏幕叫不醒它。</li>
   <li>第一次连接时手机会要一个 6 位数字：就是龟龟屏幕上显示的数字。以后不用再输。</li>
   <li>每次连接，手机会自动给龟龟对时间。改动会马上保存到龟龟里，断开以后也有效。</li>
   <li>“睡觉”提醒过以后，龟龟会一直睡到第二天早上的“起床/上学”闹钟（没有就到 7 点），晚上不能玩。</li>
@@ -257,7 +257,7 @@ async function connect() {
   try {
     msg('正在找龟龟……');
     dev = await navigator.bluetooth.requestDevice({filters: [{services: [SVC]}, {namePrefix: 'TurtleToy'}], optionalServices: [SVC]});
-    dev.addEventListener('gattserverdisconnected', () => { dev = null; chars = {}; status(); msg('龟龟断开了。它睡着了的话，拿起来叫醒它再连接。'); render(); });
+    dev.addEventListener('gattserverdisconnected', () => { dev = null; chars = {}; status(); msg('龟龟断开了。它睡着了的话，按一下侧面的按键叫醒它再连接。'); render(); });
     const srv = await (await dev.gatt.connect()).getPrimaryService(SVC);
     for (const [k, u] of Object.entries(CH)) {
       try { chars[k] = await srv.getCharacteristic(u); } catch (e) { if (k !== 'net') throw e; }   /* an older turtle has no network settings */
