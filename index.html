@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>龟龟闹钟</title>
+<title>龟龟提醒</title>
 <meta name="theme-color" content="#17533f">
 <style>
 /* VOICE: warm and calm, a parent's bedside tool; few words, big touch targets.
@@ -49,6 +49,15 @@ h2 button{background:var(--sea);color:#fff;font-size:16px;min-height:40px}
 .row output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 input[type=range]{width:100%;accent-color:var(--sea2);height:32px}
 .row2{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0}
+input[type=text],input[type=password],input[type=url]{font:inherit;width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.f{display:block;padding:10px 0 2px}.f span{display:block;font-size:15px;margin-bottom:4px}
+.go{background:var(--sea);color:#fff;font-weight:700;width:100%;margin:14px 0 8px}
+.small{color:var(--mute);font-size:14px;margin:8px 0}
+.small a{color:var(--sea2);font-weight:600}
+:root[data-theme=dark] .small a{color:#6fcba3}@media(prefers-color-scheme:dark){.small a{color:#6fcba3}}
+.try3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 0 12px}
+.try3 button{background:var(--sun);color:#3b2a00;padding:0 6px}
+details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--mute);font-size:15px}
 .help{color:var(--mute);font-size:15px;padding-bottom:40px}
 .help li{margin:6px 0}
 /* editor sheet */
@@ -85,7 +94,7 @@ input[type=range]{width:100%;accent-color:var(--sea2);height:32px}
     <circle cx="9" cy="26" r="8" fill="#7fd0a4"/><circle cx="7" cy="24" r="1.8" fill="#14231d"/>
     <ellipse cx="20" cy="45" rx="5" ry="4" fill="#7fd0a4"/><ellipse cx="46" cy="45" rx="5" ry="4" fill="#7fd0a4"/>
    </svg>
-   <div><h1>龟龟闹钟</h1><div class="sub" id="sub">用蓝牙设定龟龟的闹钟和参数</div></div>
+   <div><h1>龟龟提醒</h1><div class="sub" id="sub">用蓝牙设定龟龟的提醒、聊天和参数</div></div>
   </div>
   <div class="stat">
    <span class="pill">电量 <b id="batt">--</b></span>
@@ -97,7 +106,7 @@ input[type=range]{width:100%;accent-color:var(--sea2);height:32px}
 </header>
 
 <main class="wrap">
- <h2>闹钟 <button id="add">＋ 添加</button></h2>
+ <h2>提醒和闹钟 <button id="add">＋ 添加</button></h2>
  <div class="list" id="list"></div>
 
  <h2>设置</h2>
@@ -109,19 +118,39 @@ input[type=range]{width:100%;accent-color:var(--sea2);height:32px}
   <div class="row2"><div>学说话：要说对才算<div class="d" style="color:var(--mute);font-size:14px">关掉后，说什么都算对</div></div><button class="sw" id="strict" aria-label="要说对才算"></button></div>
  </div>
 
+ <h2>聊天</h2>
+ <div class="set">
+  <div class="row2"><div>和龟龟聊天<div class="d" style="color:var(--mute);font-size:14px">只在龟龟醒着、问了问题以后听几秒钟</div></div><button class="sw" id="chat" aria-label="和龟龟聊天"></button></div>
+  <div class="row"><label for="turns">一次聊几句</label><input type="range" id="turns" min="2" max="12" step="1"><output id="turns_o"></output></div>
+  <div class="try3"><button data-go="talk">聊聊天</button><button data-go="sing">唱儿歌</button><button data-go="poem">念唐诗</button></div>
+ </div>
+
+ <h2>上网</h2>
+ <form class="set" id="net">
+  <p class="small" id="net_s">连接龟龟后，这里显示它有没有连过网。</p>
+  <label class="f"><span>Wi-Fi 名称（2.4 GHz）</span><input type="text" id="n_ssid" autocomplete="off" maxlength="32"></label>
+  <label class="f"><span>Wi-Fi 密码</span><input type="password" id="n_pass" autocomplete="off" maxlength="63"></label>
+  <label class="f"><span>龟龟服务器的密码（电脑上 server 文件夹的 config.json 里，token 后面那一串）</span><input type="password" id="n_token" autocomplete="off" maxlength="47"></label>
+  <details><summary>服务器不在家里的电脑上</summary><label class="f"><span>服务器地址（留空就自动在家里找）</span><input type="url" id="n_srv" placeholder="https://" maxlength="95"></label></details>
+  <button class="go" type="submit">存到龟龟里</button>
+  <p class="small">密码只通过加密的蓝牙存进龟龟，不会留在手机上，也不会上传。空着的格子不会改。</p>
+ </form>
+
  <h2>怎么用</h2>
  <ol class="help">
   <li>用安卓手机的 Chrome 打开本页，打开手机蓝牙。</li>
   <li>点“连接龟龟”，在列表里选 <b>TurtleToy</b>。龟龟睡着时，先点连接，再拿起龟龟把它叫醒；或按一下龟龟的 BOOT 键。</li>
   <li>第一次连接时手机会要一个 6 位数字：就是龟龟屏幕上显示的数字。以后不用再输。</li>
   <li>每次连接，手机会自动给龟龟对时间。改动会马上保存到龟龟里，断开以后也有效。</li>
-  <li>“睡觉”闹钟响过以后，龟龟会一直睡到第二天早上的“起床/上学”闹钟（没有就到 7 点），晚上不能玩。</li>
+  <li>“睡觉”提醒过以后，龟龟会一直睡到第二天早上的“起床/上学”闹钟（没有就到 7 点），晚上不能玩。</li>
+  <li>起床和上学会响闹铃，其他的是龟龟轻轻地提醒。吃饭、洗澡这些，龟龟醒着时还会提前 5 分钟说一声。</li>
+  <li>没有网络时，提醒、儿歌、唐诗和游戏都能用；聊天时龟龟只说提前录好的话。</li>
  </ol>
 </main>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ed_t">
  <div class="panel">
-  <h3 id="ed_t">闹钟</h3>
+  <h3 id="ed_t">提醒</h3>
   <input type="time" class="time" id="ed_time" value="08:00">
   <div class="kinds" id="ed_kinds"></div>
   <div>重复</div>
@@ -140,13 +169,13 @@ input[type=range]{width:100%;accent-color:var(--sea2);height:32px}
 {
 const SVC = '6e5f0001-7475-7274-6c65-746f79000000';
 const U = n => `6e5f000${n}-7475-7274-6c65-746f79000000`;
-const CH = {info: U(2), time: U(3), alarms: U(4), set: U(5), cmd: U(6)};
-const KINDS = [['☀️','起床'],['🎒','上学'],['🍲','吃饭'],['🛏️','午睡'],['🪥','刷牙'],['🛁','洗澡'],['🧸','收玩具'],['🌙','睡觉']];
+const CH = {info: U(2), time: U(3), alarms: U(4), set: U(5), cmd: U(6), net: U(7)};
+const KINDS = [['☀️','起床'],['🎒','上学'],['🍲','吃饭'],['🛏️','午睡'],['🪥','刷牙'],['🛁','洗澡'],['🧸','收玩具'],['🌙','睡觉'],['🥛','喝水'],['🚽','上厕所'],['🧼','洗手'],['📖','看书']];
 const DAYN = ['一','二','三','四','五','六','日'];
-const MAX = 8;
+const MAX = 12;
 const $ = id => document.getElementById(id);
 const enc = new TextEncoder(), dec = new TextDecoder();
-let dev = null, chars = {}, alarms = [], settings = {vol:85, bri:80, play:15, rest:60, strict:1}, editing = -1, ed = null, busy = Promise.resolve();
+let dev = null, chars = {}, alarms = [], settings = {vol:85, bri:80, play:15, rest:60, strict:1, chat:1, turns:6}, editing = -1, ed = null, busy = Promise.resolve();
 
 function msg(text, err) { $('msg').innerHTML = text ? `<div class="note${err ? ' err' : ''}"></div>` : ''; if (text) $('msg').firstChild.textContent = text; }
 const pad = n => String(n).padStart(2, '0');
@@ -166,7 +195,7 @@ try { alarms = JSON.parse(localStorage.getItem('turtle_alarms') || '[]'); Object
 function render() {
   const L = $('list');
   if (!alarms.length) {
-    L.innerHTML = `<div class="empty">${dev ? '还没有闹钟。点“＋ 添加”，比如早上 8:00 上学、晚上 7:30 睡觉。' : '连接龟龟后，这里显示它的闹钟。'}</div>`;
+    L.innerHTML = `<div class="empty">${dev ? '还没有提醒。点“＋ 添加”，比如早上 8:00 上学、晚上 7:30 睡觉。' : '连接龟龟后，这里显示它的提醒。'}</div>`;
   } else {
     const order = alarms.map((a, i) => i).sort((x, y) => (alarms[x].h * 60 + alarms[x].m) - (alarms[y].h * 60 + alarms[y].m));
     L.innerHTML = order.map(i => { const a = alarms[i]; return `
@@ -177,14 +206,16 @@ function render() {
       </div>`; }).join('');
   }
   $('add').disabled = alarms.length >= MAX;
-  for (const k of ['vol','bri','play','rest']) { $(k).value = settings[k]; }
+  for (const k of ['vol','bri','play','rest','turns']) { $(k).value = settings[k]; }
   outputs();
   $('strict').classList.toggle('on', !!+settings.strict);
+  $('chat').classList.toggle('on', !!+settings.chat);
 }
 function outputs() {
   $('vol_o').textContent = $('vol').value;
   $('bri_o').textContent = $('bri').value;
   $('play_o').textContent = $('play').value + ' 分';
+  $('turns_o').textContent = $('turns').value + ' 句';
   const r = +$('rest').value; $('rest_o').textContent = r >= 60 ? (r / 60).toFixed(r % 60 ? 1 : 0) + ' 小时' : r + ' 分';
 }
 
@@ -228,7 +259,9 @@ async function connect() {
     dev = await navigator.bluetooth.requestDevice({filters: [{services: [SVC]}, {namePrefix: 'TurtleToy'}], optionalServices: [SVC]});
     dev.addEventListener('gattserverdisconnected', () => { dev = null; chars = {}; status(); msg('龟龟断开了。它睡着了的话，拿起来叫醒它再连接。'); render(); });
     const srv = await (await dev.gatt.connect()).getPrimaryService(SVC);
-    for (const [k, u] of Object.entries(CH)) chars[k] = await srv.getCharacteristic(u);
+    for (const [k, u] of Object.entries(CH)) {
+      try { chars[k] = await srv.getCharacteristic(u); } catch (e) { if (k !== 'net') throw e; }   /* an older turtle has no network settings */
+    }
     const tz = -new Date().getTimezoneOffset(), rule = posixTZ();
     await withPairing(() => writeText('time', `${Math.floor(Date.now() / 1000)},${tz}${rule ? ',' + rule : ''}`));
     await load();
@@ -245,6 +278,11 @@ async function load() {
   const info = Object.fromEntries((await queue(() => readText('info'))).split(',').map(p => p.split('=')));
   $('batt').textContent = +info.batt >= 0 ? info.batt + '%' + (+info.chg ? ' 充电中' : '') : '--';
   const t = new Date(+info.time * 1000); $('clock').textContent = `${t.getHours()}:${pad(t.getMinutes())}`;
+  if (chars.net) {
+    const n = await queue(() => readText('net')), m = n.match(/^wifi=(\d),ssid=(.*),token=(\d),srv=(.*)$/) || [];
+    const P = $('net_s'); P.textContent = (m[1] === '1' ? `已存 Wi-Fi：${m[2]}。` : '还没有存 Wi-Fi。') + (m[3] === '1' ? '已存服务器密码。' : '还没有存服务器密码。');
+    if (/^https?:\/\//.test(m[4] || '')) { const l = document.createElement('a'); l.href = m[4]; l.target = '_blank'; l.rel = 'noopener'; l.textContent = '打开龟龟日记'; P.append(' ', l); }
+  }
   const a = await queue(() => readText('alarms'));
   alarms = a ? a.split(';').map(s => { const [on, h, m, d, k] = s.split(',').map(Number); return {on, h, m, d, k}; }) : [];
   const s = await queue(() => readText('set'));
@@ -255,7 +293,7 @@ async function load() {
 function status() {
   $('conn').textContent = dev ? '已连接 · 点这里断开' : '连接龟龟';
   $('conn').classList.toggle('on', !!dev);
-  $('sub').textContent = dev ? '改动会马上存到龟龟里' : '用蓝牙设定龟龟的闹钟和参数';
+  $('sub').textContent = dev ? '改动会马上存到龟龟里' : '用蓝牙设定龟龟的提醒、聊天和参数';
 }
 
 async function saveAlarms() {
@@ -270,7 +308,7 @@ function saveSettings() {
   clearTimeout(setTimer);
   setTimer = setTimeout(async () => {
     if (!dev) return;
-    try { await writeText('set', `vol=${settings.vol},bri=${settings.bri},play=${settings.play},rest=${settings.rest},strict=${settings.strict}`); }
+    try { await writeText('set', `vol=${settings.vol},bri=${settings.bri},play=${settings.play},rest=${settings.rest},strict=${settings.strict},chat=${settings.chat},turns=${settings.turns}`); }
     catch (e) { msg('设置没存上：' + e.message, true); }
   }, 400);
 }
@@ -279,7 +317,7 @@ function saveSettings() {
 function openEditor(i) {
   editing = i;
   ed = i >= 0 ? {...alarms[i]} : {on: 1, h: 8, m: 0, d: 31, k: 1};
-  $('ed_t').textContent = i >= 0 ? '改闹钟' : '新闹钟';
+  $('ed_t').textContent = i >= 0 ? '改提醒' : '新提醒';
   $('ed_time').value = `${pad(ed.h)}:${pad(ed.m)}`;
   $('ed_del').style.visibility = i >= 0 ? 'visible' : 'hidden';
   drawEditor();
@@ -318,10 +356,26 @@ $('ed_try').addEventListener('click', async () => {
   if (!dev) { msg('先连接龟龟才能试。', true); return; }
   try { await writeText('cmd', `ring ${ed.k}`); msg('龟龟现在响一次给你听。'); } catch (e) { msg('没试成：' + e.message, true); }
 });
-for (const k of ['vol','bri','play','rest']) {
+for (const k of ['vol','bri','play','rest','turns']) {
   $(k).addEventListener('input', () => { settings[k] = +$(k).value; outputs(); saveSettings(); });
 }
 $('strict').addEventListener('click', () => { settings.strict = settings.strict ? 0 : 1; render(); saveSettings(); });
+$('chat').addEventListener('click', () => { settings.chat = settings.chat ? 0 : 1; render(); saveSettings(); });
+document.querySelector('.try3').addEventListener('click', async e => {
+  const b = e.target.closest('[data-go]'); if (!b) return;
+  if (!dev) { msg('先连接龟龟才能试。', true); return; }
+  try { await writeText('cmd', 'go ' + b.dataset.go); if (b.dataset.go === 'talk') msg('龟龟开始聊天。联网聊天时蓝牙会断开，聊完再连。'); } catch (e) { msg('没试成：' + e.message, true); }
+});
+$('net').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!chars.net) { msg(dev ? '这只龟龟的程序是旧的，还不能在这里设定上网。' : '先连接龟龟，再存上网设定。', true); return; }
+  const L = [], v = id => $(id).value.trim();
+  if (v('n_ssid')) L.push('ssid=' + v('n_ssid'), 'pass=' + $('n_pass').value);
+  if (v('n_token')) L.push('token=' + v('n_token'));
+  if ($('net').querySelector('details').open) L.push('srv=' + (v('n_srv') || 'auto'));
+  if (!L.length) { msg('先填 Wi-Fi 名称或者服务器密码。', true); return; }
+  try { await writeText('net', L.join('\n')); for (const i of ['n_pass', 'n_token']) $(i).value = ''; await load(); msg('上网设定已存到龟龟里。'); } catch (err) { msg('没存上：' + err.message, true); }
+});
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEditor(); });
 
 render(); status();
